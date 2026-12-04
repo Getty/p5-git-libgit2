@@ -1,0 +1,31 @@
+---
+class: standard
+completed: 2026-12-04T21:28:14Z
+created: 2026-12-04T21:19:23Z
+id: 24
+priority: high
+started: 2026-12-04T21:28:14Z
+status: done
+tags:
+- bug
+- portability
+title: '32-bit perls: layout test and Error klass offset from the pointer size'
+updated: 2026-12-04T21:28:14Z
+---
+
+Pre-release smoke with a 32-bit perl (bin/smoke --perl 32int: perl 5.40 built on i386, ivsize 4, ptrsize 4, the setup CPAN smokers report as i686-linux-thread-multi) fails t/27-struct-layout.t, tests 1 and 3:
+
+    ok $off >= 128, 'prune sits behind version + the smallest known callbacks struct';
+    is( ( $off - 8 ) % 8, 0, 'and the callbacks struct it follows is pointer-aligned' );   # got 4
+
+The probe (fetch_options_prune_offset) is fine. The test's expectations assume 8-byte pointers: the callbacks struct is smaller with 4-byte pointers and starts at offset 4. Everything else in the suite passes on that perl.
+
+lib/Git/Libgit2/Error.pm reads `int klass` at `$err_ptr + 8`, with the comment "sizeof(void*) = 8 on the LP64 platforms this distribution targets (the rest of the bindings assume 8 too)". On a 4-byte-pointer build klass sits at offset 4, so error classes come out wrong. No test caught that.
+
+Done when:
+- t/27 derives its expectations from the platform pointer size (`FFI::Platypus->new(api => 2)->sizeof('opaque')` or `$Config{ptrsize}`): the minimum prune offset and the alignment of the callbacks struct. It passes on 64-bit and on the 32int image.
+- Error.pm reads klass at sizeof(void*), not 8. A test checks that the class of a known error (for example a lookup of a missing ref: GIT_ERROR_REFERENCE) comes back right. On the 32int image that test is red against the current lib; the hub runs it.
+- lib/ is checked for other 8-byte pointer or 64-bit integer assumptions ('Q'/'q' in pack or unpack, hardcoded offsets). Fix any you find the same way and list them on the card. Remove the "assume 8" comment.
+- Changes: one line under {{$NEXT}} for users (error classes and the layout check are right on 32-bit perls), with no card number.
+
+cf4572a on branch worktree-ct-1204l. Error.pm klass at sizeof(void*); t/03 checks GIT_ERROR_REFERENCE (red with offset 4 on 64-bit, verified by mutation; 32int image not run here); t/27 derives min offset and alignment from pointer size. lib/ audit: no other 8-byte/Q/q assumptions (cert_hostkey_offsets uses sizeof int; prune probe uses 'l'). Not run on the 32int image.
