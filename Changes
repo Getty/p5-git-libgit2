@@ -1,6 +1,8 @@
 Revision history for Git-Libgit2
 
 {{$NEXT}}
+  - Error classes and the struct-layout check are right on 32-bit perls: the
+    error class is read at the platform's pointer size, not at a fixed 8.
   - Bind git_remote_pushurl: the push URL of a remote, undef when none is
     configured. No return code, so no check_rc.
 
