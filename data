@@ -1,0 +1,25 @@
+---
+class: standard
+completed: 2026-12-06T04:17:55Z
+created: 2026-12-06T04:12:44Z
+id: 25
+priority: high
+started: 2026-12-06T04:17:55Z
+status: done
+tags:
+- windows
+- tests
+title: 'Windows: t/18-remote-local.t builds ''file://C:/...'' and libgit2 cannot resolve
+  it'
+updated: 2026-12-06T04:17:55Z
+---
+
+Pre-release smoke on Windows (Strawberry 5.42.3, machoke, 2026-12-06). The full log is kept by the hub; the brief names it.
+
+t/18-remote-local.t exits 255 after test 4: 'libgit2 error -1 (klass 2): failed to resolve path file://C:/smoke/.../remote.git: The filename, directory name, or volume label syntax is incorrect'. A file URL for a drive path needs three slashes (file:///C:/...), or the test can pass the plain local path, which libgit2 accepts on every platform.
+
+Steps: build the remote URL portably (URI::file->new($path)->as_string, or the plain path); check other tests for the same 'file://'.$dir construct.
+
+Proof: Linux suite green; the hub reruns Windows.
+
+Ursache: Test baute 'file://'.$path; bei Laufwerkspfad C:/... ergibt das file://C:/..., libgit2 scheitert beim Aufloesen. Fix: URL-Basis mit drei Slashes, wenn der Pfad nicht mit / beginnt (Path::Tiny liefert auf Windows Vorwaertsslashes, siehe Log). Gleiches Muster in den Pushurl-Zeilen derselben Datei mitgefixt; andere Tests haben kein file://. Linux-Pfad unveraendert: 32 Dateien, 5299 Tests gruen (kein rot-gegen-alt auf Linux moeglich). Commit 98ce21c. Windows-Gegenlauf durch den Hub.
