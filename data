@@ -1,0 +1,20 @@
+---
+class: standard
+completed: 2026-12-22T05:19:43Z
+created: 2026-12-22T04:49:32Z
+id: 27
+priority: high
+started: 2026-12-22T05:19:43Z
+status: done
+tags:
+- release
+- ci
+title: 'Release audit: requirements, docs, macOS CI on a live image'
+updated: 2026-12-22T05:19:43Z
+---
+
+macos.yml still names macos-14, which GitHub retired on 2026-11-02: every run since is cancelled. Move it to macos-26 like p5-git-native. Also audit cpanfile against what lib/ and t/ load (phases, minimum versions, perl floor), POD, README, Changes.
+
+Uncommitted: macos.yml on macos-26, cpanfile test phase names the core modules the tests load, README helpers and counts, CLAUDE.md and libgit2-core count. prove -lr t/ 33 files / 5305 tests pass; dzil build ok; bin/smoke 5.20 and 5.40 PASS (tarball without the untracked t/37). macOS CI itself not run.
+
+2026-12-22 05:19 Committed as bcbc9da, pushed to main. Hub check: t/ 33 files, 5305 tests green; smoke containers green on 5.20 and 5.40.
