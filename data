@@ -1,0 +1,23 @@
+---
+class: standard
+completed: 2026-12-22T05:19:25Z
+created: 2026-12-19T07:52:13Z
+id: 26
+priority: low
+started: 2026-12-22T04:49:39Z
+status: done
+tags:
+- windows
+- https
+title: 'Binding for GIT_OPT_SET_SSL_CERT_LOCATIONS (Windows: libgit2 over OpenSSL
+  finds no CA store)'
+updated: 2026-12-22T05:19:25Z
+---
+
+From karr k363 (Windows binary, 2026-12-19). On Windows, Alien::Libgit2 builds libgit2 against Strawberry Perl's OpenSSL, whose built-in OPENSSLDIR is a path of the Strawberry build machine. Every native HTTPS fetch fails with "user rejected certificate for github.com" (cert callback: cert_type=1 valid=0), also inside a PAR-packed karr.exe. SSL_CERT_FILE in the process environment at start fixes it (measured: karr.exe sync --pull against github.com/libgit2/libgit2 succeeds with SSL_CERT_FILE pointing at a Mozilla CA bundle); setting $ENV{SSL_CERT_FILE} from Perl does not (windows-developer docs/karr-windows.md, B8).
+
+A packed binary cannot rely on the user's environment, and an installer setting SSL_CERT_FILE globally would change every OpenSSL program on the machine. Wanted: an option to call git_libgit2_opts(GIT_OPT_SET_SSL_CERT_LOCATIONS, file, path) before the first HTTPS transport, so Git::Native / karr can point libgit2 at a CA bundle they ship (Mozilla::CA or similar). Then Git::Native would need to expose it, and karr would call it on MSWin32.
+
+Bound and tested, uncommitted. karr call, after init_lib and before the first HTTPS connection: Git::Libgit2::FFI::git_libgit2_opts_str_str(Git::Libgit2::GIT_OPT_SET_SSL_CERT_LOCATIONS(), $ca_file, undef); wrap in check_rc (dies where the TLS backend takes no certificate locations). Needs Git::Libgit2 0.009. New test t/37-ssl-cert-locations.t must be staged.
+
+2026-12-22 05:19 Committed as bcbc9da, pushed to main. Hub check: t/ 33 files, 5305 tests green; smoke containers green on 5.20 and 5.40.
