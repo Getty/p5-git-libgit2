@@ -10,9 +10,10 @@ App::karr > Git::Native > Git::Libgit2 (here) > Alien::Libgit2 > libgit2
 
 ## Sources of truth
 
-- `README.md` — the bound surface (all 236 functions, grouped), helpers,
-  lifetime and OID-buffer rules, the struct-layout warning. Keep its function
-  count and group lists in step with `_attach_all()`.
+- `docs/bound-surface.md` — the bound surface (all 237 functions, grouped). Keep
+  its group lists and count, and the count in `README.md`, in step with
+  `_attach_all()`.
+- `docs/oid-buffers-and-structs.md` — OID-buffer lifetime and versioned structs.
 - `lib/Git/Libgit2/FFI.pm` — every binding plus its `=func` POD; group
   headings are `=head1`.
 - `TODO.md` — the unbound surface, Group B (wanted) and Group C (on demand),

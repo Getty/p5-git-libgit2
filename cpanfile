@@ -5,6 +5,11 @@ requires 'Exporter';
 requires 'FFI::Platypus'  => '2.00';
 
 on test => sub {
+  requires 'File::Temp';
+  requires 'IO::Socket::INET';
   requires 'Path::Tiny';
+  requires 'Pod::Checker';
+  requires 'POSIX';
   requires 'Test2::V0';
+  requires 'Time::HiRes';
 };

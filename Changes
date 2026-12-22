@@ -1,6 +1,10 @@
 Revision history for Git-Libgit2
 
 {{$NEXT}}
+  - GIT_OPT_SET_SSL_CERT_LOCATIONS, set with the new
+    git_libgit2_opts_str_str: point libgit2 at a CA file or directory before
+    the first HTTPS connection, for example on Windows, where the OpenSSL
+    store is often unusable.
   - Error classes and the struct-layout check are right on 32-bit perls: the
     error class is read at the platform's pointer size, not at a fixed 8.
   - Bind git_remote_pushurl: the push URL of a remote, undef when none is

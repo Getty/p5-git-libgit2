@@ -18,7 +18,7 @@ Low-level FFI::Platypus bindings to libgit2, via Alien::Libgit2.
 | Read-only research, audit, gap analysis | `libgit2-worker` ("read-only, change nothing") |
 
 Behavior-relevant = anything under `lib/`, the tests under `t/`, the set of bound functions and
-the README bound-surface list that names them. `TODO.md`, the wording of `README.md` and
+the `docs/bound-surface.md` list that names them. `TODO.md`, the wording of `README.md` and
 `Changes` are not.
 
 ## Deviations from the house rules
