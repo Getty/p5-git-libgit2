@@ -1,7 +1,7 @@
 # ABSTRACT: Low-level FFI bindings to libgit2
 
 package Git::Libgit2;
-our $VERSION = '0.009';
+our $VERSION = '0.010';
 use strict;
 use warnings;
 use Carp ();
