@@ -1,6 +1,6 @@
 Revision history for Git-Libgit2
 
-{{$NEXT}}
+0.009     2026-12-23 17:38:52Z
   - GIT_OPT_SET_SSL_CERT_LOCATIONS, set with the new
     git_libgit2_opts_str_str: point libgit2 at a CA file or directory before
     the first HTTPS connection, for example on Windows, where the OpenSSL
